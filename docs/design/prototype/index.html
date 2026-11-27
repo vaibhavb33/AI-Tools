@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VeriStack — AI Tools Discovery Platform (UI/UX Prototype)</title>
+<style>
+  :root {
+    --bg-canvas: #F8FAFC;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #F1F5F9;
+    --bg-elevated: #FFFFFF;
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --text-muted: #64748B;
+    --border-default: #E2E8F0;
+    --border-strong: #CBD5E1;
+    --accent-primary: #2563EB;
+    --accent-primary-hover: #1D4ED8;
+    --accent-primary-soft: #EFF6FF;
+    --status-verified-bg: #ECFDF5;
+    --status-verified-fg: #047857;
+    --status-warning-bg: #FFFBEB;
+    --status-warning-fg: #B45309;
+    --status-danger-bg: #FEF2F2;
+    --status-danger-fg: #B91C1C;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.08);
+    --shadow-modal: 0 24px 48px -12px rgba(15, 23, 42, 0.22);
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 18px;
+    --font-sans: "Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  html[data-theme="dark"] {
+    --bg-canvas: #0B0F17;
+    --bg-surface: #121826;
+    --bg-subtle: #1A2234;
+    --bg-elevated: #1E293B;
+    --text-primary: #F1F5F9;
+    --text-secondary: #94A3B8;
+    --text-muted: #8494A8;
+    --border-default: #263248;
+    --border-strong: #3B4A68;
+    --accent-primary: #3B82F6;
+    --accent-primary-hover: #60A5FA;
+    --accent-primary-soft: rgba(59, 130, 246, 0.14);
+    --status-verified-bg: rgba(16, 185, 129, 0.14);
+    --status-verified-fg: #34D399;
+    --status-warning-bg: rgba(245, 158, 11, 0.14);
+    --status-warning-fg: #FBBF24;
+    --status-danger-bg: rgba(239, 68, 68, 0.14);
+    --status-danger-fg: #F87171;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 8px 24px -6px rgba(0, 0, 0, 0.45);
+    --shadow-modal: 0 24px 48px -12px rgba(0, 0, 0, 0.65);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg-canvas); color: var(--text-primary); font-family: var(--font-sans); font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+
+  .proto-toolbar {
+    background: #0F172A; color: #E2E8F0; font-size: 12px; padding: 8px 16px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    border-bottom: 1px solid #334155;
+  }
+  .proto-toolbar select, .proto-toolbar button {
+    background: #1E293B; color: #F8FAFC; border: 1px solid #475569; border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer;
+  }
+  .proto-toolbar button.active { background: #2563EB; border-color: #3B82F6; }
+  .proto-badge { background: rgba(245, 158, 11, 0.2); color: #FCD34D; padding: 2px 8px; border-radius: 999px; font-weight: 600; font-size: 11px; }
+
+  .viewport-shell { margin: 0 auto; transition: max-width 0.2s ease; background: var(--bg-canvas); min-height: 100vh; }
+  .viewport-shell.vp-tablet { max-width: 768px; border-left: 1px solid var(--border-strong); border-right: 1px solid var(--border-strong); }
+  .viewport-shell.vp-mobile { max-width: 390px; border-left: 1px solid var(--border-strong); border-right: 1px solid var(--border-strong); }
+
+  .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+  @media (max-width: 767px) { .container { padding: 0 16px; } }
+  .vp-mobile .container { padding: 0 16px; }
+
+  /* Header */
+  .site-header {
+    position: sticky; top: 0; z-index: 40; height: 64px;
+    background: color-mix(in srgb, var(--bg-surface) 88%, transparent);
+    backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-default);
+  }
+  .header-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: -0.02em; cursor: pointer; }
+  .brand-mark { width: 30px; height: 30px; border-radius: 8px; background: var(--accent-primary); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px; }
+  .nav-links { display: flex; align-items: center; gap: 6px; }
+  .nav-link { padding: 6px 11px; border-radius: 8px; font-size: 13.5px; font-weight: 500; color: var(--text-secondary); cursor: pointer; border: none; background: transparent; }
+  .nav-link:hover, .nav-link.active { color: var(--text-primary); background: var(--bg-subtle); }
+  .header-actions { display: flex; align-items: center; gap: 8px; }
+  .search-trigger {
+    display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 10px;
+    background: var(--bg-subtle); border: 1px solid var(--border-default); color: var(--text-secondary); font-size: 13px; cursor: pointer;
+  }
+  .kbd { font-family: var(--font-mono); font-size: 11px; background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: 5px; padding: 1px 5px; color: var(--text-muted); }
+  .mobile-menu-btn { display: none; min-width: 44px; min-height: 44px; border-radius: 10px; border: 1px solid var(--border-default); background: var(--bg-surface); align-items: center; justify-content: center; cursor: pointer; }
+
+  @media (max-width: 1023px) {
+    .nav-links, .desktop-only { display: none !important; }
+    .mobile-menu-btn { display: inline-flex; }
+  }
+  .vp-tablet .nav-links, .vp-tablet .desktop-only,
+  .vp-mobile .nav-links, .vp-mobile .desktop-only { display: none !important; }
+  .vp-tablet .mobile-menu-btn, .vp-mobile .mobile-menu-btn { display: inline-flex !important; }
+  .vp-mobile .search-label { display: none; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border-radius: var(--radius-md); font-weight: 600; font-size: 13.5px; padding: 9px 15px;
+    border: 1px solid transparent; cursor: pointer; transition: background 0.15s, border-color 0.15s; min-height: 38px;
+  }
+  .btn-primary { background: var(--accent-primary); color: #FFFFFF; }
+  .btn-primary:hover { background: var(--accent-primary-hover); }
+  .btn-secondary { background: var(--bg-surface); border-color: var(--border-strong); color: var(--text-primary); }
+  .btn-secondary:hover { background: var(--bg-subtle); }
+  .btn-ghost { background: transparent; color: var(--text-secondary); }
+  .btn-ghost:hover { background: var(--bg-subtle); color: var(--text-primary); }
+  .btn-sm { padding: 6px 10px; font-size: 12.5px; min-height: 32px; border-radius: 8px; }
+
+  /* Badges */
+  .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .pill-verified { background: var(--status-verified-bg); color: var(--status-verified-fg); }
+  .pill-warning { background: var(--status-warning-bg); color: var(--status-warning-fg); }
+  .pill-danger { background: var(--status-danger-bg); color: var(--status-danger-fg); }
+  .pill-neutral { background: var(--bg-subtle); color: var(--text-secondary); border: 1px solid var(--border-default); }
+  .pill-accent { background: var(--accent-primary-soft); color: var(--accent-primary); }
+
+  /* Hero */
+  .hero { padding: 48px 0 28px; text-align: center; }
+  .hero h1 { font-size: clamp(1.85rem, 3.6vw, 2.85rem); line-height: 1.12; letter-spacing: -0.025em; margin: 12px auto 12px; max-width: 780px; }
+  .hero p { color: var(--text-secondary); max-width: 640px; margin: 0 auto 24px; font-size: 16px; }
+  .search-box-wrap { max-width: 740px; margin: 0 auto; background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: var(--radius-xl); padding: 10px; box-shadow: var(--shadow-md); }
+  .mode-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+  .mode-tab { padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; border: none; background: transparent; color: var(--text-muted); cursor: pointer; }
+  .mode-tab.active { background: var(--accent-primary-soft); color: var(--accent-primary); }
+  .hero-input-row { display: flex; gap: 8px; align-items: center; }
+  .hero-input { flex: 1; border: none; background: transparent; font-size: 15px; padding: 8px 10px; min-width: 0; }
+  .hero-input:focus { outline: none; }
+  .quick-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+  .chip { padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 500; background: var(--bg-surface); border: 1px solid var(--border-default); cursor: pointer; color: var(--text-secondary); }
+  .chip:hover, .chip.active { border-color: var(--accent-primary); color: var(--accent-primary); background: var(--accent-primary-soft); }
+
+  /* Sections & Grids */
+  .section { padding: 28px 0; }
+  .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .section-head h2 { margin: 0; font-size: 20px; letter-spacing: -0.015em; }
+  .section-head p { margin: 2px 0 0; color: var(--text-secondary); font-size: 13.5px; }
+
+  .cat-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+  .cat-pill { flex: 0 0 auto; background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: 12px; padding: 10px 14px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+  .cat-pill:hover { border-color: var(--accent-primary); }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 1023px) { .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 767px) { .grid-3, .grid-2, .grid-4 { grid-template-columns: 1fr; } }
+  .vp-tablet .grid-3, .vp-tablet .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vp-mobile .grid-3, .vp-mobile .grid-2, .vp-mobile .grid-4 { grid-template-columns: 1fr; }
+
+  /* Tool Card (8 Required Fields) */
+  .tool-card {
+    background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-lg);
+    padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    box-shadow: var(--shadow-sm); transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .tool-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+  .tool-card.sponsored { border-color: color-mix(in srgb, var(--status-warning-fg) 40%, var(--border-default)); background: color-mix(in srgb, var(--status-warning-bg) 35%, var(--bg-surface)); }
+  .card-top { display: flex; align-items: flex-start; gap: 12px; }
+  .tool-logo { width: 42px; height: 42px; border-radius: 10px; background: var(--bg-subtle); border: 1px solid var(--border-default); display: grid; place-items: center; font-weight: 800; font-size: 14px; color: var(--accent-primary); flex-shrink: 0; }
+  .card-title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .card-title { font-weight: 700; font-size: 16px; cursor: pointer; }
+  .card-title:hover { color: var(--accent-primary); }
+  .card-cat { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .card-desc { font-size: 13.5px; color: var(--text-secondary); margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border-default); }
+  .card-actions { display: flex; gap: 6px; }
+
+  /* Directory Split Layout */
+  .dir-layout { display: grid; grid-template-columns: 268px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .filter-sidebar { background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-lg); padding: 18px; position: sticky; top: 80px; }
+  .mobile-filter-bar { display: none; margin-bottom: 14px; gap: 8px; align-items: center; justify-content: space-between; }
+  @media (max-width: 1023px) { .dir-layout { grid-template-columns: 1fr; } .filter-sidebar { display: none; } .mobile-filter-bar { display: flex; } }
+  .vp-tablet .dir-layout, .vp-mobile .dir-layout { grid-template-columns: 1fr; }
+  .vp-tablet .filter-sidebar, .vp-mobile .filter-sidebar { display: none; }
+  .vp-tablet .mobile-filter-bar, .vp-mobile .mobile-filter-bar { display: flex; }
+
+  .filter-group { margin-bottom: 18px; }
+  .filter-group h4 { margin: 0 0 8px; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+  .filter-opt { display: flex; align-items: center; gap: 8px; font-size: 13.5px; padding: 4px 0; cursor: pointer; color: var(--text-secondary); }
+
+  /* Panel / Forms / Tables */
+  .panel { background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-sm); }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+  .input, .select, .textarea {
+    width: 100%; background: var(--bg-canvas); border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+    padding: 9px 12px; font-size: 14px;
+  }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 560px; }
+  th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border-default); vertical-align: top; }
+  th { background: var(--bg-subtle); font-weight: 600; color: var(--text-secondary); }
+  .sticky-col { position: sticky; left: 0; background: var(--bg-subtle); z-index: 2; font-weight: 600; min-width: 140px; }
+
+  /* Newsletter & Footer */
+  .newsletter-box {
+    background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-xl);
+    padding: 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px;
+  }
+  .site-footer { margin-top: 48px; background: var(--bg-surface); border-top: 1px solid var(--border-default); padding: 40px 0 28px; font-size: 13.5px; color: var(--text-secondary); }
+  .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 28px; margin-bottom: 28px; }
+  @media (max-width: 900px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .footer-grid { grid-template-columns: 1fr; } }
+  .vp-mobile .footer-grid { grid-template-columns: 1fr; }
+  .footer-col h4 { margin: 0 0 10px; font-size: 13px; color: var(--text-primary); }
+  .footer-col a { display: block; padding: 3px 0; cursor: pointer; }
+  .footer-col a:hover { color: var(--accent-primary); }
+
+  /* Compare Tray */
+  .compare-tray {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 50;
+    background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: 14px;
+    padding: 10px 16px; box-shadow: var(--shadow-modal); display: none; align-items: center; gap: 14px; max-width: calc(100vw - 24px);
+  }
+  .compare-tray.visible { display: flex; flex-wrap: wrap; }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 60; display: none; align-items: flex-start; justify-content: center; padding: 64px 16px 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card { width: 100%; max-width: 640px; background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-xl); box-shadow: var(--shadow-modal); overflow: hidden; }
+
+  /* Skeleton & Alerts */
+  .skeleton { background: linear-gradient(90deg, var(--bg-subtle) 25%, var(--border-default) 50%, var(--bg-subtle) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: 8px; }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+  .alert-box { padding: 14px 16px; border-radius: var(--radius-md); border: 1px solid; font-size: 13.5px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .alert-error { background: var(--status-danger-bg); color: var(--status-danger-fg); border-color: color-mix(in srgb, var(--status-danger-fg) 35%, transparent); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- PROTOTYPE APPROVAL CONTROL BAR -->
+<div class="proto-toolbar" role="region" aria-label="Prototype Controls">
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+    <span class="proto-badge">UI/UX PROTOTYPE — PLACEHOLDER EXAMPLES ONLY</span>
+    <label for="viewSelect">Page View (20):</label>
+    <select id="viewSelect" onchange="navigate(this.value)">
+      <option value="home">1. Homepage (/)</option>
+      <option value="tools">2. Explore All Tools (/tools)</option>
+      <option value="categories">3. Category Listing (/categories)</option>
+      <option value="subcategory">4. Subcategory Listing (/categories/coding/mcp)</option>
+      <option value="tool-detail">5. Individual Tool Profile (/tools/sample-code-studio)</option>
+      <option value="launches">6. New AI Launches (/launches)</option>
+      <option value="trending">7. Trending Tools (/trending)</option>
+      <option value="search">8. Search Results (/search)</option>
+      <option value="filters">9. Advanced Filters View</option>
+      <option value="compare">10. Tool Comparison (/compare)</option>
+      <option value="alternatives">11. Alternatives (/alternatives/sample-code-studio)</option>
+      <option value="collections">12. Collections (/collections)</option>
+      <option value="dashboard">13. User Dashboard (/dashboard)</option>
+      <option value="saved">14. Saved Tools (/dashboard/saved)</option>
+      <option value="submit">15. Submit Tool (/submit)</option>
+      <option value="claim">16. Tool Claim & Verification (/claim)</option>
+      <option value="admin">17. Admin Dashboard (/admin)</option>
+      <option value="auth">18. Login & Registration (/login)</option>
+      <option value="pricing">19. Pricing & Sponsorship Policy (/pricing)</option>
+      <option value="editorial">20. Blog & Editorial (/editorial)</option>
+    </select>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <span>Viewport:</span>
+    <button id="vpFull" class="active" onclick="setViewport('full')">Full</button>
+    <button id="vpTablet" onclick="setViewport('tablet')">768px</button>
+    <button id="vpMobile" onclick="setViewport('mobile')">390px</button>
+    <span>State:</span>
+    <select id="stateSelect" onchange="setUiState(this.value)">
+      <option value="normal">Normal</option>
+      <option value="loading">Loading Skeleton</option>
+      <option value="empty">Empty Results</option>
+      <option value="error">API Error Banner</option>
+    </select>
+  </div>
+</div>
+
+<div id="viewportShell" class="viewport-shell">
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand" onclick="navigate('home')" role="button" tabindex="0">
+        <span class="brand-mark">V</span>
+        <span>VeriStack</span>
+      </div>
+      <nav class="nav-links" aria-label="Main Navigation">
+        <button class="nav-link" data-nav="tools" onclick="navigate('tools')">Explore</button>
+        <button class="nav-link" data-nav="categories" onclick="navigate('categories')">Categories</button>
+        <button class="nav-link" data-nav="launches" onclick="navigate('launches')">Launches</button>
+        <button class="nav-link" data-nav="compare" onclick="navigate('compare')">Compare</button>
+        <button class="nav-link" data-nav="editorial" onclick="navigate('editorial')">Editorial</button>
+      </nav>
+      <div class="header-actions">
+        <button class="search-trigger" onclick="openSearchModal()" aria-label="Open global search">
+          <span>🔍</span>
+          <span class="search-label">Search tools...</span>
+          <span class="kbd desktop-only">⌘K</span>
+        </button>
+        <button class="btn btn-ghost btn-sm desktop-only" onclick="navigate('submit')">Submit Tool</button>
+        <button class="btn btn-secondary btn-sm" onclick="toggleTheme()" aria-label="Toggle light or dark theme" id="themeBtn">🌙</button>
+        <button class="btn btn-primary btn-sm desktop-only" onclick="navigate('auth')">Sign In</button>
+        <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Open navigation menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE NAV DRAWER -->
+  <div id="mobileDrawer" class="modal-backdrop" onclick="if(event.target===this)toggleMobileMenu()">
+    <div class="modal-card" style="max-width:340px;padding:18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong>Navigation</strong>
+        <button class="btn btn-ghost btn-sm" onclick="toggleMobileMenu()">✕</button>
+      </div>
+      <div style="display:grid;gap:6px;">
+        <button class="btn btn-ghost" style="justify-content:flex-start" onclick="navigate('home');toggleMobileMenu()">Homepage</button>
+        <button class="btn btn-ghost" style="justify-content:flex-start" onclick="navigate('tools');toggleMobileMenu()">Explore All Tools</button>
+        <button class="btn btn-ghost" style="justify-content:flex-start" onclick="navigate('categories');toggleMobileMenu()">Categories</button>
+        <button class="btn btn-ghost" style="justify-content:flex-start" onclick="navigate('launches');toggleMobileMenu()">New Launches</button>
+        <button class="btn btn-ghost" style="justify-content:flex-start" onclick="navigate('trending');toggleMobileMenu()">Trending</button>
+        <button class="btn btn-ghost" style="justify-content:flex-start" onclick="navigate('compare');toggleMobileMenu()">Compare Tools</button>
+        <button class="btn btn-ghost" style="justify-content:flex-start" onclick="navigate('collections');toggleMobileMenu()">Collections</button>
+        <button class="btn btn-ghost" style="justify-content:flex-start" onclick="navigate('submit');toggleMobileMenu()">Submit Tool (Free)</button>
+        <button class="btn btn-ghost" style="justify-content:flex-start" onclick="navigate('dashboard');toggleMobileMenu()">User Dashboard</button>
+        <button class="btn btn-ghost" style="justify-content:flex-start" onclick="navigate('admin');toggleMobileMenu()">Admin Moderation</button>
+        <button class="btn btn-primary" onclick="navigate('auth');toggleMobileMenu()">Sign In / Register</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main id="appRoot" class="container"></main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand" style="margin-bottom:10px;"><span class="brand-mark">V</span><span>VeriStack</span></div>
+          <p style="margin:0 0 10px;">Every listing is checked against official vendor homepages and pricing sources. Zero fabricated ratings or hidden pay-to-rank listings.</p>
+          <span class="pill pill-verified">Provenance Standard v1.0</span>
+        </div>
+        <div class="footer-col">
+          <h4>Discover</h4>
+          <a onclick="navigate('tools')">Explore All Tools</a>
+          <a onclick="navigate('categories')">Categories &amp; Subcategories</a>
+          <a onclick="navigate('launches')">New AI Launches</a>
+          <a onclick="navigate('trending')">Trending Tools</a>
+          <a onclick="navigate('compare')">Side-by-Side Compare</a>
+          <a onclick="navigate('collections')">Workflow Collections</a>
+        </div>
+        <div class="footer-col">
+          <h4>For Makers</h4>
+          <a onclick="navigate('submit')">Submit a Tool (Free)</a>
+          <a onclick="navigate('claim')">Claim &amp; Verify Listing</a>
+          <a onclick="navigate('pricing')">Sponsorships &amp; Pricing</a>
+          <a onclick="navigate('admin')">Moderation Transparency</a>
+        </div>
+        <div class="footer-col">
+          <h4>Resources &amp; Legal</h4>
+          <a onclick="navigate('editorial')">Editorial &amp; Guides</a>
+          <a onclick="navigate('dashboard')">User Dashboard</a>
+          <a onclick="navigate('pricing')">Editorial &amp; Affiliate Disclosure</a>
+          <a onclick="navigate('submit')">Report Dead Link</a>
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--border-default);padding-top:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--text-muted);">
+        <span>UI/UX Prototype — Illustrative Placeholder Data Only</span>
+        <span>WCAG 2.1 AA · Light &amp; Dark Theme Tokens</span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- GLOBAL CMD+K SEARCH MODAL -->
+<div id="searchModal" class="modal-backdrop" onclick="if(event.target===this)closeSearchModal()">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="Search AI tools">
+    <div style="padding:14px 16px;border-bottom:1px solid var(--border-default);display:flex;align-items:center;gap:10px;">
+      <span>🔍</span>
+      <input id="modalSearchInput" class="hero-input" placeholder="Search tools or describe a workflow..." oninput="renderModalResults(this.value)" />
+      <button class="btn btn-ghost btn-sm" onclick="closeSearchModal()">Esc</button>
+    </div>
+    <div style="padding:10px 16px;background:var(--bg-subtle);border-bottom:1px solid var(--border-default);display:flex;gap:8px;align-items:center;">
+      <span style="font-size:12px;color:var(--text-muted);">Search Mode:</span>
+      <button class="mode-tab active" id="mModeKw" onclick="setSearchMode('keyword')">Keyword</button>
+      <button class="mode-tab" id="mModeNl" onclick="setSearchMode('nl')">Natural Language</button>
+    </div>
+    <div id="modalResults" style="padding:12px 16px;max-height:380px;overflow-y:auto;"></div>
+  </div>
+</div>
+
+<!-- MOBILE FILTER DRAWER MODAL -->
+<div id="filterDrawer" class="modal-backdrop" onclick="if(event.target===this)closeFilterDrawer()">
+  <div class="modal-card" style="max-width:420px;padding:18px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <strong>Advanced Filters</strong>
+      <button class="btn btn-ghost btn-sm" onclick="closeFilterDrawer()">✕</button>
+    </div>
+    <div id="drawerFilterBody"></div>
+    <div style="display:flex;gap:10px;margin-top:16px;">
+      <button class="btn btn-secondary" style="flex:1" onclick="resetFilters();closeFilterDrawer()">Clear All</button>
+      <button class="btn btn-primary" style="flex:1" onclick="closeFilterDrawer()">Apply Filters</button>
+    </div>
+  </div>
+</div>
+
+<!-- STICKY COMPARE TRAY -->
+<div id="compareTray" class="compare-tray" aria-live="polite">
+  <span style="font-size:13px;font-weight:600;" id="compareCountLabel">Compare (0/4)</span>
+  <div id="compareChips" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+  <button class="btn btn-primary btn-sm" onclick="navigate('compare')">Compare Now →</button>
+  <button class="btn btn-ghost btn-sm" onclick="clearCompare()">Clear</button>
+</div>
+
+<script>
+const PLACEHOLDER_TOOLS = [
+  {
+    id: 't1', slug: 'sample-code-studio', logo: 'SC', name: 'Sample Code Studio (Placeholder)',
+    tagline: 'Illustrative coding workspace with local repository indexing and MCP support.',
+    category: 'Coding & MCP', subcategory: 'MCP Servers', pricing: 'Free (No Card)', pricingKey: 'free_no_card',
+    priceNote: 'Free tier + $18/mo Pro (Placeholder)', verifiedDate: '2026-11-26',
+    deployments: ['Desktop', 'CLI', 'MCP Server'], openSource: true, hasApi: true, noTraining: true,
+    saves: 412, upvotes: 128, editorsPick: true, isNew: false, updatedRecently: true,
+    limitations: 'Requires local Docker or Node runtime for self-hosted MCP extensions.'
+  },
+  {
+    id: 't2', slug: 'local-runner-cli', logo: 'LR', name: 'Sample Local Runner (Placeholder)',
+    tagline: 'Open-source offline model runner with quantized weights and OpenAI-compatible API.',
+    category: 'Open-Source & Local', subcategory: 'Local Inference', pricing: 'Open Source / BYOK', pricingKey: 'open_source_byok',
+    priceNote: '100% Free Apache-2.0 (Placeholder)', verifiedDate: '2026-11-27',
+    deployments: ['Self-Hosted', 'CLI', 'API'], openSource: true, hasApi: true, noTraining: true,
+    saves: 530, upvotes: 194, editorsPick: true, isNew: true, updatedRecently: true,
+    limitations: 'Requires >= 8 GB RAM/VRAM for mid-size local models.'
+  },
+  {
+    id: 't3', slug: 'audio-clean-lab', logo: 'AC', name: 'Sample Audio Clean Lab (Placeholder)',
+    tagline: 'Browser-based noise removal and speaker-labeled meeting transcription.',
+    category: 'Audio & Voice', subcategory: 'Transcription', pricing: 'Free Forever', pricingKey: 'free_forever',
+    priceNote: 'Free up to 60 min/mo (Placeholder)', verifiedDate: '2026-11-25',
+    deployments: ['Web', 'API'], openSource: false, hasApi: true, noTraining: true,
+    saves: 289, upvotes: 87, editorsPick: false, isNew: true, updatedRecently: false,
+    limitations: 'Batch export above 60 minutes requires paid workspace.'
+  },
+  {
+    id: 't4', slug: 'docsight-research', logo: 'DR', name: 'Sample DocSight Research (Placeholder)',
+    tagline: 'Citation-grounded PDF synthesis workspace for academic and legal analysts.',
+    category: 'Research & Data', subcategory: 'Citation Search', pricing: 'Freemium', pricingKey: 'freemium',
+    priceNote: 'Free 10 docs/mo · $15/mo (Placeholder)', verifiedDate: '2026-11-24',
+    deployments: ['Web', 'Browser Extension'], openSource: false, hasApi: false, noTraining: true,
+    saves: 198, upvotes: 74, editorsPick: true, isNew: false, updatedRecently: true,
+    limitations: 'No self-hosted deployment or public REST API yet.'
+  },
+  {
+    id: 't5', slug: 'workflow-agent-alpha', logo: 'WA', name: 'Sample Workflow Agent (Placeholder)',
+    tagline: 'Visual webhook automation connecting CRM triggers with structured LLM extraction.',
+    category: 'Automation & Agents', subcategory: 'Workflow Builders', pricing: 'Free Trial', pricingKey: 'free_trial',
+    priceNote: '14-day trial · from $29/mo (Placeholder)', verifiedDate: '2026-11-22',
+    deployments: ['Web', 'API', 'Self-Hosted'], openSource: false, hasApi: true, noTraining: false,
+    saves: 156, upvotes: 63, editorsPick: false, isNew: true, updatedRecently: false,
+    limitations: 'Free trial requires workspace registration; self-hosted tier is enterprise-only.'
+  },
+  {
+    id: 't6', slug: 'framecraft-video', logo: 'FV', name: 'Sample FrameCraft Video (Placeholder)',
+    tagline: 'Timeline-first subtitle, cut-detection, and multi-aspect repurposing editor.',
+    category: 'Video & Animation', subcategory: 'Video Editing', pricing: 'Paid', pricingKey: 'paid',
+    priceNote: 'From $24/mo (Placeholder)', verifiedDate: '2026-11-20',
+    deployments: ['Web', 'Desktop'], openSource: false, hasApi: false, noTraining: false,
+    saves: 112, upvotes: 49, editorsPick: false, isNew: false, updatedRecently: false,
+    limitations: 'No free tier; watermarked preview only.'
+  }
+];
+
+const CATEGORIES = [
+  { name: 'Coding & MCP', count: 'Placeholder (48)', subs: ['MCP Servers', 'Code Assistants', 'Repo Q&A', 'SQL & Data'] },
+  { name: 'Open-Source & Local', count: 'Placeholder (39)', subs: ['Local Inference', 'Model Routers', 'Quantization Tools'] },
+  { name: 'Writing & Content', count: 'Placeholder (54)', subs: ['Technical Docs', 'Editing', 'Localization'] },
+  { name: 'Audio & Voice', count: 'Placeholder (31)', subs: ['Transcription', 'Noise Removal', 'Voice Synthesis'] },
+  { name: 'Video & Animation', count: 'Placeholder (27)', subs: ['Video Editing', 'Captioning', 'Clips'] },
+  { name: 'Automation & Agents', count: 'Placeholder (42)', subs: ['Workflow Builders', 'Browser Agents', 'Webhooks'] },
+  { name: 'Research & Data', count: 'Placeholder (35)', subs: ['Citation Search', 'PDF Synthesis', 'BI Copilots'] },
+  { name: 'Image & Design', count: 'Placeholder (44)', subs: ['UI Prototyping', 'Vector Assets', 'Background Removal'] }
+];
+
+let state = {
+  view: 'home',
+  theme: 'light',
+  uiState: 'normal',
+  searchMode: 'keyword',
+  query: '',
+  filters: { pricing: [], openSource: false, hasApi: false, noTraining: false },
+  savedIds: ['t1'],
+  compareIds: ['t1', 't2']
+};
+
+function toggleTheme() {
+  state.theme = state.theme === 'light' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.getElementById('themeBtn').textContent = state.theme === 'light' ? '🌙' : '☀️';
+}
+
+function setViewport(mode) {
+  const shell = document.getElementById('viewportShell');
+  shell.className = 'viewport-shell' + (mode === 'tablet' ? ' vp-tablet' : mode === 'mobile' ? ' vp-mobile' : '');
+  ['vpFull','vpTablet','vpMobile'].forEach(id => document.getElementById(id).classList.remove('active'));
+  document.getElementById(mode === 'full' ? 'vpFull' : mode === 'tablet' ? 'vpTablet' : 'vpMobile').classList.add('active');
+}
+
+function setUiState(val) { state.uiState = val; render(); }
+
+function navigate(view) {
+  state.view = view;
+  document.getElementById('viewSelect').value = view;
+  document.querySelectorAll('.nav-link').forEach(el => el.classList.toggle('active', el.dataset.nav === view));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  render();
+}
+
+function toggleMobileMenu() { document.getElementById('mobileDrawer').classList.toggle('open'); }
+function openSearchModal() {
+  document.getElementById('searchModal').classList.add('open');
+  const inp = document.getElementById('modalSearchInput');
+  inp.focus();
+  renderModalResults(inp.value);
+}
+function closeSearchModal() { document.getElementById('searchModal').classList.remove('open'); }
+function openFilterDrawer() { document.getElementById('drawerFilterBody').innerHTML = renderFilterMarkup(); document.getElementById('filterDrawer').classList.add('open'); }
+function closeFilterDrawer() { document.getElementById('filterDrawer').classList.remove('open'); }
+
+function setSearchMode(mode) {
+  state.searchMode = mode;
+  document.querySelectorAll('.mode-tab').forEach(b => b.classList.remove('active'));
+  if (mode === 'keyword') { document.getElementById('mModeKw')?.classList.add('active'); document.getElementById('hModeKw')?.classList.add('active'); }
+  else { document.getElementById('mModeNl')?.classList.add('active'); document.getElementById('hModeNl')?.classList.add('active'); }
+  const hInp = document.getElementById('heroSearchInput');
+  if (hInp) hInp.placeholder = mode === 'nl'
+    ? 'Describe your task (e.g. "transcribe meetings locally without cloud")...'
+    : 'Search verified AI tools by name, category, or capability...';
+}
+
+function toggleSave(id) {
+  if (state.savedIds.includes(id)) state.savedIds = state.savedIds.filter(x => x !== id);
+  else state.savedIds.push(id);
+  render();
+}
+
+function toggleCompare(id) {
+  if (state.compareIds.includes(id)) state.compareIds = state.compareIds.filter(x => x !== id);
+  else if (state.compareIds.length < 4) state.compareIds.push(id);
+  updateCompareTray();
+  render();
+}
+function clearCompare() { state.compareIds = []; updateCompareTray(); render(); }
+
+function updateCompareTray() {
+  const tray = document.getElementById('compareTray');
+  const chips = document.getElementById('compareChips');
+  document.getElementById('compareCountLabel').textContent = `Compare (${state.compareIds.length}/4)`;
+  tray.classList.toggle('visible', state.compareIds.length > 0);
+  chips.innerHTML = state.compareIds.map(id => {
+    const t = PLACEHOLDER_TOOLS.find(x => x.id === id);
+    return `<span class="pill pill-accent">${t ? t.logo : id} <button style="border:none;background:none;cursor:pointer;padding:0 2px;" onclick="toggleCompare('${id}')">×</button></span>`;
+  }).join('');
+}
+
+function togglePricingFilter(key) {
+  const arr = state.filters.pricing;
+  state.filters.pricing = arr.includes(key) ? arr.filter(x => x !== key) : [...arr, key];
+  render();
+}
+function toggleBoolFilter(key) { state.filters[key] = !state.filters[key]; render(); }
+function resetFilters() { state.query = ''; state.filters = { pricing: [], openSource: false, hasApi: false, noTraining: false }; state.uiState = 'normal'; document.getElementById('stateSelect').value = 'normal'; render(); }
+
+function getFilteredTools() {
+  const q = state.query.trim().toLowerCase();
+  return PLACEHOLDER_TOOLS.filter(t => {
+    if (q && !(t.name + ' ' + t.tagline + ' ' + t.category + ' ' + t.deployments.join(' ')).toLowerCase().includes(q)) return false;
+    if (state.filters.pricing.length && !state.filters.pricing.includes(t.pricingKey)) return false;
+    if (state.filters.openSource && !t.openSource) return false;
+    if (state.filters.hasApi && !t.hasApi) return false;
+    if (state.filters.noTraining && !t.noTraining) return false;
+    return true;
+  });
+}
+
+function pricingBadgeClass(k) {
+  if (k === 'free_forever' || k === 'free_no_card' || k === 'open_source_byok') return 'pill-verified';
+  if (k === 'free_trial') return 'pill-warning';
+  return 'pill-neutral';
+}
+
+function toolCardHTML(t) {
+  const saved = state.savedIds.includes(t.id);
+  const comparing = state.compareIds.includes(t.id);
+  return `
+  <article class="tool-card">
+    <div>
+      <div class="card-top">
+        <div class="tool-logo">${t.logo}</div>
+        <div style="min-width:0;flex:1;">
+          <div class="card-title-row">
+            <a class="card-title" onclick="navigate('tool-detail')">${t.name}</a>
+            <span class="pill pill-verified" title="Verified against official source ${t.verifiedDate}">✓ Verified</span>
+          </div>
+          <div class="card-cat">${t.category} · ${t.subcategory}</div>
+        </div>
+      </div>
+      <p class="card-desc" style="margin-top:10px;">${t.tagline}</p>
+    </div>
+    <div>
+      <div class="card-meta" style="margin-bottom:10px;">
+        <span class="pill ${pricingBadgeClass(t.pricingKey)}">${t.pricing}</span>
+        ${t.openSource ? '<span class="pill pill-neutral">Open Source</span>' : ''}
+        ${t.hasApi ? '<span class="pill pill-neutral">API</span>' : ''}
+      </div>
+      <div class="card-footer">
+        <div class="card-actions">
+          <button class="btn btn-sm ${saved ? 'btn-primary' : 'btn-secondary'}" aria-pressed="${saved}" onclick="toggleSave('${t.id}')">
+            ${saved ? '★ Saved' : '☆ Save'} (${t.saves + (saved ? 1 : 0)})
+          </button>
+          <button class="btn btn-sm ${comparing ? 'btn-primary' : 'btn-ghost'}" aria-pressed="${comparing}" onclick="toggleCompare('${t.id}')">
+            ${comparing ? '✓ Comparing' : '+ Compare'}
+          </button>
+        </div>
+        <button class="btn btn-sm btn-ghost" onclick="navigate('tool-detail')">Details →</button>
+      </div>
+    </div>
+  </article>`;
+}
+
+function renderFilterMarkup() {
+  const f = state.filters;
+  const opts = [
+    ['free_forever', 'Free Forever'],
+    ['free_no_card', 'Free (No Card)'],
+    ['open_source_byok', 'Open Source / BYOK'],
+    ['freemium', 'Freemium'],
+    ['free_trial', 'Free Trial'],
+    ['paid', 'Paid']
+  ];
+  return `
+    <div class="filter-group">
+      <h4>Pricing Honesty</h4>
+      ${opts.map(([k, lbl]) => `<label class="filter-opt"><input type="checkbox" ${f.pricing.includes(k) ? 'checked' : ''} onchange="togglePricingFilter('${k}')"> ${lbl}</label>`).join('')}
+    </div>
+    <div class="filter-group">
+      <h4>Technical &amp; Trust</h4>
+      <label class="filter-opt"><input type="checkbox" ${f.openSource ? 'checked' : ''} onchange="toggleBoolFilter('openSource')"> Open Source Only</label>
+      <label class="filter-opt"><input type="checkbox" ${f.hasApi ? 'checked' : ''} onchange="toggleBoolFilter('hasApi')"> Public API / SDK</label>
+      <label class="filter-opt"><input type="checkbox" ${f.noTraining ? 'checked' : ''} onchange="toggleBoolFilter('noTraining')"> No Data Training Claim</label>
+    </div>
+    <button class="btn btn-secondary btn-sm" style="width:100%" onclick="resetFilters()">Reset All Filters</button>
+  `;
+}
+
+function renderSystemStateOverride() {
+  if (state.uiState === 'loading') {
+    return `<div class="section"><div class="grid-3">${[1,2,3].map(() => `
+      <div class="tool-card">
+        <div style="display:flex;gap:12px;"><div class="skeleton" style="width:42px;height:42px;"></div><div style="flex:1;"><div class="skeleton" style="height:16px;width:70%;margin-bottom:8px;"></div><div class="skeleton" style="height:12px;width:45%;"></div></div></div>
+        <div class="skeleton" style="height:36px;width:100%;"></div>
+        <div class="skeleton" style="height:28px;width:60%;"></div>
+      </div>`).join('')}</div></div>`;
+  }
+  if (state.uiState === 'empty') {
+    return `<div class="section"><div class="panel" style="text-align:center;padding:40px 20px;">
+      <h3 style="margin:0 0 8px;">No verified tools match your active filters</h3>
+      <p style="color:var(--text-secondary);margin:0 0 16px;">Try removing a pricing or deployment constraint, or submit a missing verified tool.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="resetFilters()">Reset All Filters</button>
+        <button class="btn btn-secondary" onclick="navigate('submit')">Submit a Tool</button>
+      </div>
+    </div></div>`;
+  }
+  if (state.uiState === 'error') {
+    return `<div class="section"><div class="alert-box alert-error" role="alert">
+      <span><strong>Search service temporarily unavailable (503).</strong> Showing cached directory notice — please retry.</span>
+      <button class="btn btn-secondary btn-sm" onclick="resetFilters()">Retry</button>
+    </div></div>`;
+  }
+  return null;
+}
+
+function renderDirectoryView(title, subtitle, subsetFn) {
+  const override = renderSystemStateOverride();
+  const items = subsetFn ? subsetFn(getFilteredTools()) : getFilteredTools();
+  return `
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h1 style="margin:0;font-size:26px;">${title}</h1>
+          <p>${subtitle}</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input class="input" style="width:220px;" placeholder="Filter by keyword..." value="${state.query}" oninput="state.query=this.value;render();" />
+        </div>
+      </div>
+      <div class="mobile-filter-bar">
+        <button class="btn btn-secondary btn-sm" onclick="openFilterDrawer()">⚙ Filters (${state.filters.pricing.length + (state.filters.openSource?1:0) + (state.filters.hasApi?1:0) + (state.filters.noTraining?1:0)})</button>
+        <span style="font-size:12.5px;color:var(--text-muted);">${items.length} placeholder results</span>
+      </div>
+      ${override ? override : `
+        <div class="dir-layout">
+          <aside class="filter-sidebar" aria-label="Advanced Filters">${renderFilterMarkup()}</aside>
+          <div>
+            ${items.length ? `<div class="grid-2">${items.map(toolCardHTML).join('')}</div>` : `<div class="panel" style="text-align:center;padding:32px;"><h3>No matching tools</h3><button class="btn btn-primary btn-sm" onclick="resetFilters()">Clear Filters</button></div>`}
+          </div>
+        </div>
+      `}
+    </section>
+  `;
+}
+
+function render() {
+  const root = document.getElementById('appRoot');
+  const override = state.view === 'home' ? renderSystemStateOverride() : null;
+
+  if (state.view === 'home') {
+    const tools = getFilteredTools();
+    root.innerHTML = `
+      <section class="hero">
+        <span class="pill pill-verified">Zero-Hallucination Provenance · Verified Against Official Sources</span>
+        <h1>Find Verified AI Tools Without Wrapper Noise or Fake Free Tags.</h1>
+        <p>Compare real pricing limits, deployment options, API/MCP readiness, and fresh vendor verification dates in one clean directory.</p>
+        <div class="search-box-wrap">
+          <div class="mode-tabs">
+            <button id="hModeKw" class="mode-tab ${state.searchMode==='keyword'?'active':''}" onclick="setSearchMode('keyword')">Keyword Search</button>
+            <button id="hModeNl" class="mode-tab ${state.searchMode==='nl'?'active':''}" onclick="setSearchMode('nl')">✨ Natural Language Task</button>
+          </div>
+          <div class="hero-input-row">
+            <span>🔍</span>
+            <input id="heroSearchInput" class="hero-input" value="${state.query}" placeholder="${state.searchMode==='nl' ? 'Describe your task (e.g. &quot;transcribe meetings locally without cloud&quot;)...' : 'Search verified AI tools by name, category, or capability...'}" oninput="state.query=this.value;" onkeydown="if(event.key==='Enter')navigate('search')" />
+            <button class="btn btn-primary" onclick="navigate('search')">Search</button>
+          </div>
+        </div>
+        <div class="quick-chips">
+          <button class="chip" onclick="togglePricingFilter('free_forever');navigate('tools')">Free Forever</button>
+          <button class="chip" onclick="togglePricingFilter('free_no_card');navigate('tools')">Free (No Card)</button>
+          <button class="chip" onclick="toggleBoolFilter('openSource');navigate('tools')">Open Source</button>
+          <button class="chip" onclick="toggleBoolFilter('hasApi');navigate('tools')">API Available</button>
+          <button class="chip" onclick="toggleBoolFilter('noTraining');navigate('tools')">No Data Training</button>
+        </div>
+      </section>
+
+      ${override ? override : `
+      <section class="section">
+        <div class="section-head">
+          <div><h2>Popular Categories</h2><p>Two-tier taxonomy built around real workflows.</p></div>
+          <button class="btn btn-ghost btn-sm" onclick="navigate('categories')">All Categories →</button>
+        </div>
+        <div class="cat-strip">
+          ${CATEGORIES.map(c => `<div class="cat-pill" onclick="navigate('subcategory')"><span>${c.name}</span><span style="color:var(--text-muted);font-weight:500;">${c.count}</span></div>`).join('')}
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div><h2>Editor's Picks (Verified)</h2><p>Illustrative layout examples — vetted utility &amp; transparent pricing.</p></div>
+          <button class="btn btn-ghost btn-sm" onclick="navigate('tools')">Explore all →</button>
+        </div>
+        <div class="grid-3">${tools.filter(t => t.editorsPick).map(toolCardHTML).join('')}</div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div><h2>Trending AI Tools</h2><p>Organic momentum isolated from paid placements.</p></div>
+          <button class="btn btn-ghost btn-sm" onclick="navigate('trending')">View trending →</button>
+        </div>
+        <div class="grid-3">
+          ${tools.slice(0, 2).map(toolCardHTML).join('')}
+          <article class="tool-card sponsored">
+            <div>
+              <div class="card-top">
+                <div class="tool-logo">SP</div>
+                <div>
+                  <div class="card-title-row">
+                    <span class="card-title">Sponsored Spotlight (Placeholder)</span>
+                    <span class="pill pill-warning">Sponsored</span>
+                  </div>
+                  <div class="card-cat">Clearly Badged · Separate from Organic Rank</div>
+                </div>
+              </div>
+              <p class="card-desc" style="margin-top:10px;">Fixed time-bounded sponsor slot with rel="sponsored nofollow". Never influences organic search or verification.</p>
+            </div>
+            <div class="card-footer">
+              <span class="pill pill-neutral">Paid Placement</span>
+              <button class="btn btn-secondary btn-sm" onclick="navigate('pricing')">Sponsor Info →</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div><h2>Newly Launched &amp; Verified</h2><p>Added after live URL reachability &amp; pricing-page checks.</p></div>
+          <button class="btn btn-ghost btn-sm" onclick="navigate('launches')">All launches →</button>
+        </div>
+        <div class="grid-3">${tools.filter(t => t.isNew).map(toolCardHTML).join('')}</div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div><h2>Featured Collections</h2><p>Curated multi-tool workflow stacks.</p></div>
+          <button class="btn btn-ghost btn-sm" onclick="navigate('collections')">Browse collections →</button>
+        </div>
+        <div class="grid-3">
+          <div class="panel" style="cursor:pointer" onclick="navigate('collections')"><span class="pill pill-accent">Editorial Stack</span><h3 style="margin:10px 0 4px;">Private Local Coding Stack</h3><p style="margin:0;color:var(--text-secondary);font-size:13.5px;">Self-hosted &amp; open-weight tools with zero cloud token lock-in (Placeholder).</p></div>
+          <div class="panel" style="cursor:pointer" onclick="navigate('collections')"><span class="pill pill-accent">Editorial Stack</span><h3 style="margin:10px 0 4px;">Zero-Cost Creator Pipeline</h3><p style="margin:0;color:var(--text-secondary);font-size:13.5px;">Verified Free Forever &amp; Free No-Card media tools (Placeholder).</p></div>
+          <div class="panel" style="cursor:pointer" onclick="navigate('collections')"><span class="pill pill-accent">Editorial Stack</span><h3 style="margin:10px 0 4px;">Research Citation Kit</h3><p style="margin:0;color:var(--text-secondary);font-size:13.5px;">Grounded synthesis &amp; source-checking tools (Placeholder).</p></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head"><div><h2>Recently Updated &amp; Re-Verified</h2><p>Automated link-health and pricing-source freshness checks.</p></div></div>
+        <div class="panel" style="padding:8px 18px;">
+          ${tools.filter(t => t.updatedRecently).map(t => `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border-default);flex-wrap:wrap;">
+              <div><strong>${t.name}</strong> <span style="color:var(--text-muted);font-size:13px;">· ${t.priceNote}</span></div>
+              <span class="pill pill-verified">Re-verified ${t.verifiedDate}</span>
+            </div>`).join('')}
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="newsletter-box">
+          <div style="max-width:540px;">
+            <h2 style="margin:0 0 6px;">Weekly Verified AI Digest</h2>
+            <p style="margin:0;color:var(--text-secondary);">Newly verified tools, open-source drops, and real pricing changes. Double opt-in, zero spam.</p>
+          </div>
+          <form style="display:flex;gap:8px;flex-wrap:wrap;" onsubmit="event.preventDefault();alert('Prototype: Double opt-in confirmation queued.');">
+            <input class="input" type="email" required placeholder="you@company.com" style="width:240px;" />
+            <button class="btn btn-primary" type="submit">Subscribe Free</button>
+          </form>
+        </div>
+      </section>
+      `}
+    `;
+  }
+  else if (state.view === 'tools') root.innerHTML = renderDirectoryView('Explore All Verified Tools', 'Un-gated instant filtering with honest pricing and deployment specs.');
+  else if (state.view === 'filters') root.innerHTML = renderDirectoryView('Advanced Filters Workspace', 'Multi-facet filtering across pricing honesty, deployment, API, and privacy.');
+  else if (state.view === 'launches') root.innerHTML = renderDirectoryView('New AI Launches', 'Chronological feed of newly verified tools.', items => items.filter(t => t.isNew));
+  else if (state.view === 'trending') root.innerHTML = renderDirectoryView('Trending AI Tools', 'Ranked organically by verified saves, clicks, and anti-brigading upvotes.');
+  else if (state.view === 'search') root.innerHTML = renderDirectoryView(`Search Results${state.query ? ': "' + state.query + '"' : ''}`, 'Hybrid keyword + semantic task matching (noindex, follow).');
+  else if (state.view === 'categories') {
+    root.innerHTML = `<section class="section">
+      <h1>AI Tool Categories</h1>
+      <p style="color:var(--text-secondary);">12 curated parent categories preventing tag sprawl.</p>
+      <div class="grid-3" style="margin-top:18px;">
+        ${CATEGORIES.map(c => `<div class="panel" style="cursor:pointer" onclick="navigate('subcategory')">
+          <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${c.name}</strong><span class="pill pill-neutral">${c.count}</span></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;">${c.subs.map(s => `<span class="pill pill-accent">${s}</span>`).join('')}</div>
+        </div>`).join('')}
+      </div></section>`;
+  }
+  else if (state.view === 'subcategory') {
+    root.innerHTML = renderDirectoryView('Coding & MCP › MCP Servers', 'Canonical subcategory hub (/categories/coding-mcp/mcp-servers).', items => items.filter(t => t.openSource || t.hasApi));
+  }
+  else if (state.view === 'tool-detail') {
+    const t = PLACEHOLDER_TOOLS[0];
+    root.innerHTML = `<section class="section">
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">Home › Coding &amp; MCP › ${t.name}</div>
+      <div class="dir-layout" style="grid-template-columns:minmax(0,1fr) 320px;">
+        <div style="display:grid;gap:18px;">
+          <div class="panel">
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+              <div class="tool-logo" style="width:54px;height:54px;font-size:18px;">${t.logo}</div>
+              <div style="flex:1;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <h1 style="margin:0;font-size:24px;">${t.name}</h1>
+                  <span class="pill pill-verified">✓ Verified ${t.verifiedDate}</span>
+                </div>
+                <p style="margin:4px 0 0;color:var(--text-secondary);">${t.tagline}</p>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">
+              <button class="btn btn-primary" onclick="toggleSave('${t.id}')">☆ Save (${t.saves})</button>
+              <button class="btn btn-secondary" onclick="toggleCompare('${t.id}')">+ Add to Compare</button>
+              <button class="btn btn-ghost" onclick="navigate('alternatives')">View Alternatives</button>
+            </div>
+          </div>
+          <div class="panel">
+            <h2 style="margin:0 0 10px;font-size:18px;">Verified Pricing Tiers</h2>
+            <p style="margin:0 0 12px;font-size:13px;color:var(--text-muted);">Source: Official Pricing Page (Placeholder URL) · Checked ${t.verifiedDate}</p>
+            <div class="grid-2">
+              <div style="border:1px solid var(--border-default);border-radius:10px;padding:14px;"><strong>Free Tier (No Card)</strong><div style="font-size:20px;font-weight:700;margin:6px 0;">$0 / mo</div><div style="font-size:13px;color:var(--text-secondary);">Local indexing &amp; core CLI workflows (Placeholder).</div></div>
+              <div style="border:1px solid var(--border-default);border-radius:10px;padding:14px;"><strong>Pro Workspace</strong><div style="font-size:20px;font-weight:700;margin:6px 0;">$18 / mo</div><div style="font-size:13px;color:var(--text-secondary);">Team sync &amp; extended API quotas (Placeholder).</div></div>
+            </div>
+          </div>
+          <div class="panel">
+            <h2 style="margin:0 0 8px;font-size:18px;">Documented Limitations</h2>
+            <p style="margin:0;color:var(--text-secondary);">${t.limitations}</p>
+          </div>
+        </div>
+        <aside style="display:grid;gap:16px;">
+          <div class="panel">
+            <h3 style="margin:0 0 10px;font-size:15px;">Access &amp; Provenance</h3>
+            <span class="pill pill-verified" style="margin-bottom:10px;">${t.pricing}</span>
+            <p style="font-size:13px;color:var(--text-secondary);margin:6px 0 14px;">${t.priceNote}</p>
+            <button class="btn btn-primary" style="width:100%;margin-bottom:8px;">Visit Official Site ↗</button>
+            <button class="btn btn-secondary btn-sm" style="width:100%;" onclick="navigate('claim')">Claim This Tool</button>
+          </div>
+          <div class="panel">
+            <h3 style="margin:0 0 10px;font-size:15px;">Technical &amp; Privacy Specs</h3>
+            <ul style="margin:0;padding-left:18px;font-size:13.5px;color:var(--text-secondary);display:grid;gap:6px;">
+              <li>Deployments: ${t.deployments.join(', ')}</li>
+              <li>Open Source: ${t.openSource ? 'Yes (Apache-2.0 Placeholder)' : 'No'}</li>
+              <li>Public API: ${t.hasApi ? 'Verified Yes' : 'Not Disclosed'}</li>
+              <li>No-Training Claim: ${t.noTraining ? 'Yes (Policy Linked)' : 'Not Verified'}</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>`;
+  }
+  else if (state.view === 'compare') {
+    const selected = PLACEHOLDER_TOOLS.filter(t => state.compareIds.includes(t.id));
+    const list = selected.length >= 2 ? selected : PLACEHOLDER_TOOLS.slice(0, 3);
+    root.innerHTML = `<section class="section">
+      <div class="section-head"><div><h1>Side-by-Side Comparison Matrix</h1><p>Canonical /compare/[a]-vs-[b] — missing fields render as Not Verified.</p></div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th class="sticky-col">Attribute</th>${list.map(t => `<th>${t.name}</th>`).join('')}</tr></thead>
+          <tbody>
+            <tr><td class="sticky-col">Verification Date</td>${list.map(t => `<td><span class="pill pill-verified">${t.verifiedDate}</span></td>`).join('')}</tr>
+            <tr><td class="sticky-col">Pricing Honesty</td>${list.map(t => `<td>${t.pricing}</td>`).join('')}</tr>
+            <tr><td class="sticky-col">Price Summary</td>${list.map(t => `<td>${t.priceNote}</td>`).join('')}</tr>
+            <tr><td class="sticky-col">Deployments</td>${list.map(t => `<td>${t.deployments.join(', ')}</td>`).join('')}</tr>
+            <tr><td class="sticky-col">Open Source</td>${list.map(t => `<td>${t.openSource ? 'Yes' : 'No'}</td>`).join('')}</tr>
+            <tr><td class="sticky-col">Public API</td>${list.map(t => `<td>${t.hasApi ? 'Yes' : 'Not Verified'}</td>`).join('')}</tr>
+            <tr><td class="sticky-col">No-Training Claim</td>${list.map(t => `<td>${t.noTraining ? 'Yes' : 'Not Verified'}</td>`).join('')}</tr>
+            <tr><td class="sticky-col">Limitations</td>${list.map(t => `<td>${t.limitations}</td>`).join('')}</tr>
+          </tbody>
+        </table>
+      </div></section>`;
+  }
+  else if (state.view === 'alternatives') {
+    root.innerHTML = renderDirectoryView('Verified Alternatives to Sample Code Studio', 'Ranked by category overlap, open-source/free match, and verification recency.', items => items.slice(1));
+  }
+  else if (state.view === 'collections') {
+    root.innerHTML = `<section class="section"><h1>Curated Workflow Collections</h1><p style="color:var(--text-secondary);">Editorial and shareable user tool stacks.</p>
+      <div class="grid-3" style="margin-top:16px;">
+        <div class="panel"><span class="pill pill-accent">Editorial · 6 Tools</span><h3 style="margin:10px 0 6px;">Local &amp; Private Developer Stack</h3><p style="color:var(--text-secondary);font-size:13.5px;">Tools supporting offline execution, MCP, and zero cloud retention (Placeholder).</p></div>
+        <div class="panel"><span class="pill pill-accent">Editorial · 5 Tools</span><h3 style="margin:10px 0 6px;">Zero-Card Free Creator Kit</h3><p style="color:var(--text-secondary);font-size:13.5px;">Verified Free Forever / Free No-Card writing, audio, and image tools (Placeholder).</p></div>
+        <div class="panel"><span class="pill pill-neutral">Community · 4 Tools</span><h3 style="margin:10px 0 6px;">Research &amp; Citation Pipeline</h3><p style="color:var(--text-secondary);font-size:13.5px;">Grounded PDF analysis and source-verification stack (Placeholder).</p></div>
+      </div></section>`;
+  }
+  else if (state.view === 'dashboard' || state.view === 'saved') {
+    const saved = PLACEHOLDER_TOOLS.filter(t => state.savedIds.includes(t.id));
+    root.innerHTML = `<section class="section">
+      <h1>${state.view === 'saved' ? 'Saved Tools & Watchlist' : 'User Dashboard'}</h1>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 20px;">
+        <button class="btn btn-sm ${state.view==='dashboard'?'btn-primary':'btn-secondary'}" onclick="navigate('dashboard')">Overview</button>
+        <button class="btn btn-sm ${state.view==='saved'?'btn-primary':'btn-secondary'}" onclick="navigate('saved')">Saved Tools (${saved.length})</button>
+        <button class="btn btn-sm btn-secondary" onclick="navigate('collections')">My Collections</button>
+        <button class="btn btn-sm btn-secondary" onclick="navigate('submit')">My Submissions</button>
+      </div>
+      <div class="grid-3">${saved.length ? saved.map(toolCardHTML).join('') : '<div class="panel">No saved tools yet.</div>'}</div>
+    </section>`;
+  }
+  else if (state.view === 'submit') {
+    root.innerHTML = `<section class="section" style="max-width:720px;margin:0 auto;">
+      <h1>Submit an AI Tool (100% Free Merit Review)</h1>
+      <p style="color:var(--text-secondary);">No listing fees or reciprocal backlink requirements. Every submission is verified against the official URL before publishing.</p>
+      <form class="panel" style="margin-top:16px;" onsubmit="event.preventDefault();alert('Prototype: Domain deduplication passed; queued for auto-fetch & moderator review.');">
+        <div class="field"><label>Official Website URL *</label><input class="input" type="url" required placeholder="https://example-ai-tool.com" /></div>
+        <div class="grid-2">
+          <div class="field"><label>Tool Name *</label><input class="input" required placeholder="Tool Name" /></div>
+          <div class="field"><label>Primary Category *</label><select class="select">${CATEGORIES.map(c => `<option>${c.name}</option>`).join('')}</select></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>Pricing Model *</label><select class="select"><option>Free Forever</option><option>Free (No Card)</option><option>Freemium</option><option>Free Trial</option><option>Paid</option><option>Open Source / BYOK</option></select></div>
+          <div class="field"><label>Official Pricing Page URL *</label><input class="input" type="url" required placeholder="https://example-ai-tool.com/pricing" /></div>
+        </div>
+        <div class="field"><label>Short Description (Factual, 20–240 chars) *</label><textarea class="textarea" rows="3" required placeholder="Describe what the tool does without hype..."></textarea></div>
+        <button class="btn btn-primary" type="submit">Submit for Verification</button>
+      </form></section>`;
+  }
+  else if (state.view === 'claim') {
+    root.innerHTML = `<section class="section" style="max-width:680px;margin:0 auto;">
+      <h1>Claim &amp; Verify Your Listing</h1>
+      <div class="panel" style="margin-top:16px;">
+        <p style="color:var(--text-secondary);margin-top:0;">Verify ownership of your domain to propose pricing/changelog updates and view referral analytics.</p>
+        <div class="field"><label>Verification Method</label><select class="select"><option>Corporate Domain Email (@vendor-domain.com)</option><option>DNS TXT Record</option><option>HTML Meta Tag</option></select></div>
+        <div class="field"><label>Verification Token</label><input class="input" readonly value="veristack-verify=proto_9f8a2c1e" style="font-family:var(--font-mono);" /></div>
+        <button class="btn btn-primary" onclick="alert('Prototype: Verification check triggered via Inngest worker.')">Verify Ownership Now</button>
+      </div></section>`;
+  }
+  else if (state.view === 'admin') {
+    root.innerHTML = `<section class="section">
+      <div class="section-head"><div><h1>Admin Moderation &amp; Provenance Queue</h1><p>RBAC protected — side-by-side evidence verification before publishing.</p></div><span class="pill pill-accent">Optimistic Lock v1</span></div>
+      <div class="grid-4" style="margin-bottom:20px;">
+        <div class="panel"><div style="font-size:12px;color:var(--text-muted);">Pending Submissions</div><div style="font-size:24px;font-weight:700;">14 (Proto)</div></div>
+        <div class="panel"><div style="font-size:12px;color:var(--text-muted);">AI Diff Proposals</div><div style="font-size:24px;font-weight:700;">8 (Proto)</div></div>
+        <div class="panel"><div style="font-size:12px;color:var(--text-muted);">Domain Claims</div><div style="font-size:24px;font-weight:700;">3 (Proto)</div></div>
+        <div class="panel"><div style="font-size:12px;color:var(--text-muted);">Stale Link Alerts</div><div style="font-size:24px;font-weight:700;color:var(--status-warning-fg);">5 (Proto)</div></div>
+      </div>
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <strong>Queue Item #MOD-104: Sample Code Studio Update Proposal</strong>
+          <span class="pill pill-warning">Pending Review</span>
+        </div>
+        <div class="grid-2">
+          <div style="background:var(--bg-subtle);padding:14px;border-radius:10px;">
+            <strong style="font-size:13px;">Proposed Payload (Vendor / AI Extracted)</strong>
+            <p style="font-size:13px;color:var(--text-secondary);">Pricing Model: Free (No Card) + $18/mo Pro<br/>Source URL: https://example.com/pricing</p>
+          </div>
+          <div style="background:var(--bg-subtle);padding:14px;border-radius:10px;">
+            <strong style="font-size:13px;">Verbatim Evidence Snippet (HTTP 200)</strong>
+            <p style="font-size:13px;color:var(--text-secondary);font-family:var(--font-mono);">"Free local workspace — no credit card required. Pro team sync $18/user/mo."</p>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="alert('Prototype: Approved, audit log recorded, Typesense synced.')">✓ Approve &amp; Publish</button>
+          <button class="btn btn-secondary btn-sm">Request Changes</button>
+          <button class="btn btn-ghost btn-sm" style="color:var(--status-danger-fg);">Reject</button>
+        </div>
+      </div></section>`;
+  }
+  else if (state.view === 'auth') {
+    root.innerHTML = `<section class="section" style="max-width:420px;margin:24px auto;">
+      <div class="panel">
+        <h1 style="margin:0 0 6px;font-size:22px;">Sign In or Create Account</h1>
+        <p style="margin:0 0 18px;font-size:13.5px;color:var(--text-secondary);">Browsing &amp; searching are 100% open. Sign in to save stacks, submit tools, or receive price alerts.</p>
+        <button class="btn btn-secondary" style="width:100%;margin-bottom:8px;">Continue with Google</button>
+        <button class="btn btn-secondary" style="width:100%;margin-bottom:16px;">Continue with GitHub</button>
+        <div class="field"><label>Email Address</label><input class="input" type="email" placeholder="you@company.com" /></div>
+        <button class="btn btn-primary" style="width:100%;" onclick="navigate('dashboard')">Send Magic Link</button>
+      </div></section>`;
+  }
+  else if (state.view === 'pricing') {
+    root.innerHTML = `<section class="section">
+      <div style="text-align:center;max-width:680px;margin:0 auto 28px;">
+        <h1>Transparent Directory &amp; Sponsorship Policy</h1>
+        <p style="color:var(--text-secondary);">Merit listings are always free. Paid placements are strictly badged <strong>Sponsored</strong> and never alter organic rankings or verification status.</p>
+      </div>
+      <div class="grid-2" style="max-width:900px;margin:0 auto;">
+        <div class="panel"><span class="pill pill-verified">For All Makers</span><h2 style="margin:10px 0;">Merit-Based Listing</h2><div style="font-size:28px;font-weight:700;margin-bottom:10px;">$0</div><p style="color:var(--text-secondary);font-size:14px;">Free submission, no reciprocal backlink trap, domain claim analytics, and automated verification checks.</p><button class="btn btn-primary" onclick="navigate('submit')">Submit a Tool Free</button></div>
+        <div class="panel"><span class="pill pill-warning">For Sponsors</span><h2 style="margin:10px 0;">Labeled Spotlight Slots</h2><div style="font-size:28px;font-weight:700;margin-bottom:10px;">Fixed Weekly Rate</div><p style="color:var(--text-secondary);font-size:14px;">Max 2 visible slots per viewport, rel="sponsored nofollow", transparent click &amp; impression reporting.</p><button class="btn btn-secondary">Request Media Kit</button></div>
+      </div></section>`;
+  }
+  else if (state.view === 'editorial') {
+    root.innerHTML = `<section class="section"><h1>Editorial Guides &amp; Benchmarks</h1><p style="color:var(--text-secondary);">Practical workflow deep-dives backed by verified directory records.</p>
+      <div class="grid-2" style="margin-top:16px;">
+        <div class="panel"><span class="pill pill-accent">Guide · 6 min read</span><h3 style="margin:10px 0 6px;">How We Verify "Free" AI Tools Without Hidden Paywalls</h3><p style="color:var(--text-secondary);font-size:13.5px;">Our automated + editorial rubric for distinguishing Free Forever from card-gated trials.</p></div>
+        <div class="panel"><span class="pill pill-accent">Benchmark · 8 min read</span><h3 style="margin:10px 0 6px;">Local vs. Cloud Coding Assistants: Privacy &amp; Cost Framework</h3><p style="color:var(--text-secondary);font-size:13.5px;">Evaluating MCP servers, self-hosted runners, and token budgets.</p></div>
+      </div></section>`;
+  }
+}
+
+function renderModalResults(val) {
+  const q = val.trim().toLowerCase();
+  const matches = PLACEHOLDER_TOOLS.filter(t => !q || (t.name + t.tagline + t.category).toLowerCase().includes(q));
+  document.getElementById('modalResults').innerHTML = `
+    <div style="font-size:11.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;">Tools (${matches.length})</div>
+    ${matches.map(t => `<div onclick="closeSearchModal();navigate('tool-detail')" style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;cursor:pointer;" onmouseover="this.style.background='var(--bg-subtle)'" onmouseout="this.style.background='transparent'">
+      <div><strong>${t.name}</strong><div style="font-size:12px;color:var(--text-muted);">${t.category} · ${t.pricing}</div></div>
+      <span class="pill pill-verified">Verified</span>
+    </div>`).join('')}
+  `;
+}
+
+document.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearchModal(); }
+  if (e.key === 'Escape') { closeSearchModal(); closeFilterDrawer(); }
+});
+
+updateCompareTray();
+render();
+</script>
+</body>
+</html>
