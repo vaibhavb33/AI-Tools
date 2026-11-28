@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, FolderTree, Inbox, Loader2, LogOut, Plus, ShieldCheck, Wrench } from "lucide-react";
+import { CheckCircle2, FolderTree, Globe, Inbox, Loader2, LogOut, Plus, ShieldCheck, Wrench } from "lucide-react";
+import { AixploriaSourcePanel } from "@/components/admin/AixploriaSourcePanel";
 import { getBrowserSupabaseClient } from "@/lib/supabase/client";
 import { CANONICAL_CATEGORIES, PRICING_MODEL_META } from "@/lib/taxonomy";
 import type { PricingModel, ToolStatus, VerificationState } from "@/types/directory";
@@ -67,7 +68,7 @@ export function AdminConsole({ readiness }: { readiness: ReadinessProps }) {
   const [loginPassword, setLoginPassword] = useState("");
   const [loginStatus, setLoginStatus] = useState<string | null>(null);
 
-  const [activeTab, setActiveTab] = useState<"tools" | "submissions" | "categories" | "system">("tools");
+  const [activeTab, setActiveTab] = useState<"tools" | "submissions" | "categories" | "aixploria" | "system">("tools");
   const [tools, setTools] = useState<AdminToolRecord[]>([]);
   const [submissions, setSubmissions] = useState<AdminSubmissionRecord[]>([]);
   const [categories, setCategories] = useState<AdminCategoryRecord[]>([]);
@@ -520,6 +521,15 @@ export function AdminConsole({ readiness }: { readiness: ReadinessProps }) {
             >
               <FolderTree className="h-3.5 w-3.5" /> Categories ({categories.length})
             </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("aixploria")}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold ${
+                activeTab === "aixploria" ? "bg-brand text-white" : "bg-surface text-secondary hover:bg-subtle"
+              }`}
+            >
+              <Globe className="h-3.5 w-3.5" /> AIxploria Source
+            </button>
           </div>
 
           {loadingData && (
@@ -902,6 +912,10 @@ export function AdminConsole({ readiness }: { readiness: ReadinessProps }) {
                 ))}
               </div>
             </div>
+          )}
+          {/* AIXPLORIA SOURCE TAB */}
+          {activeTab === "aixploria" && accessToken && (
+            <AixploriaSourcePanel accessToken={accessToken} />
           )}
         </div>
       )}

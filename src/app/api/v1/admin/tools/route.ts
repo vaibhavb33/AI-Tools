@@ -174,7 +174,7 @@ export async function POST(req: NextRequest) {
     entity_type: "tool",
     entity_id: created.id,
     action: "admin.tool.created",
-    diff_summary: { slug: created.slug, status: created.status, verification_status: created.verification_status },
+    diff_payload: { slug: created.slug, status: created.status, verification_status: created.verification_status },
   });
 
   return NextResponse.json({ data: { item: created } }, { status: 201 });

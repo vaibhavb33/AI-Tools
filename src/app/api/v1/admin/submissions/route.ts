@@ -146,7 +146,7 @@ export async function PATCH(req: NextRequest) {
     entity_type: "tool_submission",
     entity_id: sub.id,
     action: "admin.submission.approved",
-    diff_summary: { tool_id: createdTool.id, slug: createdTool.slug },
+    diff_payload: { tool_id: createdTool.id, slug: createdTool.slug },
   });
 
   return NextResponse.json({ data: { submission: approvedSub, tool: createdTool } }, { status: 200 });

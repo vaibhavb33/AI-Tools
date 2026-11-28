@@ -120,7 +120,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     entity_type: "tool",
     entity_id: id,
     action: "admin.tool.updated",
-    diff_summary: patch,
+    diff_payload: patch,
   });
 
   return NextResponse.json({ data: { item: updatedRow ?? { id } } }, { status: 200 });
