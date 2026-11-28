@@ -59,6 +59,10 @@ interface ResolvedTaxonomy {
   subcategoryName: string | null;
 }
 
+function sanitizePostgrestLike(input: string): string {
+  return input.replace(/[%_(),]/g, " ").trim();
+}
+
 async function resolveToolTaxonomyMaps(
   supabase: NonNullable<ReturnType<typeof getPublicSupabaseClient>>,
   toolIds: string[]
@@ -196,7 +200,18 @@ export async function getDirectoryTools(query: DirectoryQuery = {}): Promise<Dir
   let categoryToolIds: string[] | null = null;
   if (query.subcategory || query.category) {
     const targetSlug = query.subcategory ?? query.category!;
-    const { data: catRows } = await supabase.from("categories").select("id, parent_id, slug");
+    const { data: catRows, error: catErr } = await supabase.from("categories").select("id, parent_id, slug");
+    if (catErr) {
+      return {
+        items: [],
+        total: 0,
+        page,
+        limit,
+        dataSource: "error",
+        errorMessage: `Category lookup failed: ${catErr.message}`,
+      };
+    }
+
     const allCats = (catRows ?? []) as Array<{ id: string; parent_id: string | null; slug: string }>;
     const matched = allCats.find((c) => c.slug.toLowerCase() === targetSlug.toLowerCase());
     if (!matched) {
@@ -207,10 +222,21 @@ export async function getDirectoryTools(query: DirectoryQuery = {}): Promise<Dir
       ? [matched.id]
       : [matched.id, ...allCats.filter((c) => c.parent_id === matched.id).map((c) => c.id)];
 
-    const { data: catLinks } = await supabase
+    const { data: catLinks, error: linkErr } = await supabase
       .from("tool_categories")
       .select("tool_id")
       .in("category_id", matchingCatIds);
+
+    if (linkErr) {
+      return {
+        items: [],
+        total: 0,
+        page,
+        limit,
+        dataSource: "error",
+        errorMessage: `Category relation query failed: ${linkErr.message}`,
+      };
+    }
 
     categoryToolIds = Array.from(new Set((catLinks ?? []).map((l) => (l as { tool_id: string }).tool_id)));
     if (categoryToolIds.length === 0) {
@@ -223,11 +249,17 @@ export async function getDirectoryTools(query: DirectoryQuery = {}): Promise<Dir
     .select("*", { count: "exact" })
     .eq("status", "published");
 
+  if (query.verifiedOnly) {
+    builder = builder.eq("verification_status", "verified");
+  }
   if (categoryToolIds) {
     builder = builder.in("id", categoryToolIds);
   }
   if (query.q) {
-    builder = builder.or(`name.ilike.%${query.q}%,tagline.ilike.%${query.q}%,summary.ilike.%${query.q}%`);
+    const safeQ = sanitizePostgrestLike(query.q);
+    if (safeQ) {
+      builder = builder.or(`name.ilike.%${safeQ}%,tagline.ilike.%${safeQ}%,summary.ilike.%${safeQ}%`);
+    }
   }
   if (query.pricing?.length) {
     builder = builder.in("pricing_model", query.pricing);
@@ -236,7 +268,6 @@ export async function getDirectoryTools(query: DirectoryQuery = {}): Promise<Dir
   if (query.hasApi) builder = builder.eq("has_api", true);
   if (query.mcpCompatible) builder = builder.eq("mcp_compatible", true);
   if (query.noTraining) builder = builder.eq("no_training_claim", true);
-  if (query.verifiedOnly) builder = builder.eq("verification_status", "verified");
   if (query.deployments?.length) {
     builder = builder.overlaps("deployments", query.deployments);
   }
@@ -260,7 +291,14 @@ export async function getDirectoryTools(query: DirectoryQuery = {}): Promise<Dir
   const { data, count, error } = await builder.range(from, to);
 
   if (error || !data) {
-    return { items: [], total: 0, page, limit, dataSource: "supabase" };
+    return {
+      items: [],
+      total: 0,
+      page,
+      limit,
+      dataSource: "error",
+      errorMessage: error?.message ?? "Unknown PostgreSQL query failure.",
+    };
   }
 
   const rows = data as DbToolRow[];
@@ -362,7 +400,7 @@ export async function getCategoriesWithCounts(): Promise<CategoryNode[]> {
   }
 
   const [{ data: cats }, { data: links }, { data: publishedTools }] = await Promise.all([
-    supabase.from("categories").select("id, parent_id, slug"),
+    supabase.from("categories").select("id, parent_id, slug, name, description, icon_name").eq("is_active", true).order("sort_order", { ascending: true }),
     supabase.from("tool_categories").select("tool_id, category_id"),
     supabase.from("tools").select("id").eq("status", "published"),
   ]);

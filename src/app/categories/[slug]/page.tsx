@@ -24,7 +24,7 @@ export default async function CategoryDetailPage({ params }: { params: Promise<{
   const category = findCategoryBySlug(slug);
   if (!category) notFound();
 
-  const result = await getDirectoryTools({ category: category.slug, limit: 48 });
+  const result = await getDirectoryTools({ category: category.slug, limit: 12 });
 
   return (
     <div>
@@ -50,6 +50,9 @@ export default async function CategoryDetailPage({ params }: { params: Promise<{
         initialTools={result.items}
         totalCount={result.total}
         dataSource={result.dataSource}
+        errorMessage={result.errorMessage}
+        initialCategory={category.slug}
+        pageSize={12}
         heading={category.name}
         subheading={category.description}
       />

@@ -11,13 +11,16 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function TrendingPage() {
-  const result = await getDirectoryTools({ sort: "trending", limit: 48 });
+  const result = await getDirectoryTools({ sort: "trending", limit: 12 });
 
   return (
     <DirectoryExplorer
       initialTools={result.items}
       totalCount={result.total}
       dataSource={result.dataSource}
+      errorMessage={result.errorMessage}
+      initialSort="trending"
+      pageSize={12}
       heading="Trending AI Tools"
       subheading="Ranked organically by verified user saves and utility—never influenced by paid placements."
     />

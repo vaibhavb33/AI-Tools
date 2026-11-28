@@ -9,6 +9,7 @@ import type { DeploymentType, PricingModel } from "@/types/directory";
 const searchQuerySchema = z.object({
   q: z.string().max(200).optional(),
   category: z.string().max(80).optional(),
+  subcategory: z.string().max(80).optional(),
   pricing: z.string().optional(),
   deployments: z.string().optional(),
   openSource: z.enum(["true", "false"]).optional(),
@@ -47,6 +48,7 @@ export async function GET(req: NextRequest) {
   const result = await getDirectoryTools({
     q: p.q,
     category: p.category,
+    subcategory: p.subcategory,
     pricing: pricingList,
     deployments: deploymentList,
     openSource: p.openSource === "true",
@@ -58,6 +60,19 @@ export async function GET(req: NextRequest) {
     page: p.page,
     limit: p.limit,
   });
+
+  if (result.dataSource === "error") {
+    return NextResponse.json(
+      {
+        error: {
+          code: "DATABASE_ERROR",
+          message: result.errorMessage ?? "Failed to query verified tools from PostgreSQL.",
+        },
+        meta: { dataSource: "error" },
+      },
+      { status: 503 }
+    );
+  }
 
   const qLower = (p.q ?? "").trim().toLowerCase();
   const matchedCategories = CANONICAL_CATEGORIES.filter(

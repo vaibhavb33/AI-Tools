@@ -23,9 +23,14 @@ export default async function CategoriesPage() {
       <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         {categories.map((cat) => (
           <div key={cat.slug} className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
-            <Link href={`/categories/${cat.slug}`} className="text-lg font-bold text-ink hover:text-brand">
-              {cat.name}
-            </Link>
+            <div className="flex items-start justify-between gap-2">
+              <Link href={`/categories/${cat.slug}`} className="text-lg font-bold text-ink hover:text-brand">
+                {cat.name}
+              </Link>
+              <span className="shrink-0 rounded-full bg-subtle px-2.5 py-0.5 text-xs font-semibold text-muted">
+                {cat.toolCount ?? 0} tools
+              </span>
+            </div>
             <p className="mt-1.5 text-sm text-secondary">{cat.description}</p>
             <div className="mt-4 flex flex-wrap gap-2">
               {cat.subcategories.map((sub) => (

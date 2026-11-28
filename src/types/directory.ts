@@ -125,5 +125,6 @@ export interface DirectoryResult {
   total: number;
   page: number;
   limit: number;
-  dataSource: "supabase" | "typesense" | "unconfigured";
+  dataSource: "supabase" | "typesense" | "unconfigured" | "error";
+  errorMessage?: string;
 }

@@ -11,9 +11,10 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function FreeToolsPage() {
+  const pricing = ["free_forever", "free_no_card", "open_source_byok"] as const;
   const result = await getDirectoryTools({
-    pricing: ["free_forever", "free_no_card", "open_source_byok"],
-    limit: 48,
+    pricing: [...pricing],
+    limit: 12,
   });
 
   return (
@@ -21,6 +22,9 @@ export default async function FreeToolsPage() {
       initialTools={result.items}
       totalCount={result.total}
       dataSource={result.dataSource}
+      errorMessage={result.errorMessage}
+      fixedPricing={[...pricing]}
+      pageSize={12}
       heading="Verified Free AI Tools"
       subheading="Filtered strictly to Free Forever, Free Tier (No Card), and Open-Source / BYOK listings."
     />

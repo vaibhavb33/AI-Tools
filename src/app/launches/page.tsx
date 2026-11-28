@@ -11,13 +11,16 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function LaunchesPage() {
-  const result = await getDirectoryTools({ sort: "newest", limit: 48 });
+  const result = await getDirectoryTools({ sort: "newest", limit: 12 });
 
   return (
     <DirectoryExplorer
       initialTools={result.items}
       totalCount={result.total}
       dataSource={result.dataSource}
+      errorMessage={result.errorMessage}
+      initialSort="newest"
+      pageSize={12}
       heading="New AI Launches"
       subheading="Verified launches ordered chronologically after passing URL health and moderation checks."
     />

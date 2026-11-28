@@ -11,13 +11,15 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function ExploreToolsPage() {
-  const result = await getDirectoryTools({ limit: 48 });
+  const result = await getDirectoryTools({ limit: 12 });
 
   return (
     <DirectoryExplorer
       initialTools={result.items}
       totalCount={result.total}
       dataSource={result.dataSource}
+      errorMessage={result.errorMessage}
+      pageSize={12}
       heading="Explore All Verified AI Tools"
       subheading="Un-gated faceted search across verified pricing tiers, deployment modes, and privacy specs."
     />

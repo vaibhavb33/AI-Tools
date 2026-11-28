@@ -11,13 +11,16 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function OpenSourceToolsPage() {
-  const result = await getDirectoryTools({ openSource: true, limit: 48 });
+  const result = await getDirectoryTools({ openSource: true, limit: 12 });
 
   return (
     <DirectoryExplorer
       initialTools={result.items}
       totalCount={result.total}
       dataSource={result.dataSource}
+      errorMessage={result.errorMessage}
+      fixedOpenSource
+      pageSize={12}
       heading="Open-Source & Self-Hosted AI Tools"
       subheading="Verified open-source AI software, local model runners, and privacy-first workflows."
     />

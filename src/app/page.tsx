@@ -12,8 +12,8 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const [categories, trending, launches] = await Promise.all([
     getCategoriesWithCounts(),
-    getDirectoryTools({ sort: "trending", limit: 6 }),
-    getDirectoryTools({ sort: "newest", limit: 6 }),
+    getDirectoryTools({ sort: "trending", verifiedOnly: true, limit: 6 }),
+    getDirectoryTools({ sort: "newest", verifiedOnly: true, limit: 6 }),
   ]);
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://aitoolsdirectory-three.vercel.app";
@@ -85,6 +85,11 @@ export default async function HomePage() {
                 className="shrink-0 rounded-2xl border border-line bg-surface px-4 py-3 text-sm font-semibold text-ink transition-colors hover:border-brand hover:text-brand"
               >
                 {cat.name}
+                {typeof cat.toolCount === "number" && cat.toolCount > 0 ? (
+                  <span className="ml-2 rounded-full bg-subtle px-2 py-0.5 text-xs font-medium text-muted">
+                    {cat.toolCount}
+                  </span>
+                ) : null}
               </Link>
             ))}
           </div>
@@ -98,7 +103,9 @@ export default async function HomePage() {
               <p className="text-sm text-secondary">
                 {trending.dataSource === "unconfigured"
                   ? "Connect Supabase & run migrations to load live verified listings."
-                  : `Showing ${trending.items.length} of ${trending.total} verified AI tools.`}
+                  : trending.dataSource === "error"
+                    ? "Database connection error while querying verified listings."
+                    : `Showing ${trending.items.length} of ${trending.total} verified AI tools.`}
               </p>
             </div>
             <Link href="/tools" className="text-xs font-semibold text-brand hover:underline">
@@ -106,7 +113,14 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          {trending.items.length > 0 ? (
+          {trending.dataSource === "error" ? (
+            <div role="alert" className="rounded-2xl border border-red-300 bg-[var(--status-danger-bg)] p-8 text-center">
+              <h3 className="text-base font-bold text-[var(--status-danger-fg)]">Database Query Failed</h3>
+              <p className="mx-auto mt-2 max-w-xl text-sm text-[var(--status-danger-fg)]">
+                {trending.errorMessage ?? "Could not retrieve verified AI tools from Supabase PostgreSQL."}
+              </p>
+            </div>
+          ) : trending.items.length > 0 ? (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
               {trending.items.map((tool) => (
                 <ToolCard key={tool.id} tool={tool} />
@@ -114,11 +128,15 @@ export default async function HomePage() {
             </div>
           ) : (
             <div className="rounded-2xl border border-line bg-surface p-8 text-center">
-              <h3 className="text-base font-bold text-ink">Awaiting Live Verified Database Connection</h3>
+              <h3 className="text-base font-bold text-ink">
+                {trending.dataSource === "unconfigured"
+                  ? "Awaiting Live Verified Database Connection"
+                  : "No Verified Tools Published Yet"}
+              </h3>
               <p className="mx-auto mt-2 max-w-xl text-sm text-secondary">
-                No fake or synthetic tool cards are displayed. Once your Supabase environment variables are added and
-                <code className="mx-1 rounded bg-subtle px-1.5 py-0.5 font-mono text-xs">docs/database/database-schema.sql</code>
-                is applied, verified listings appear here automatically.
+                {trending.dataSource === "unconfigured"
+                  ? "No fake or synthetic tool cards are displayed. Once your Supabase environment variables are configured, verified listings appear here automatically."
+                  : "Supabase is connected, and 0 verified tools are currently published. Submit a tool or publish verified entries from Admin."}
               </p>
               <div className="mt-5 flex flex-wrap justify-center gap-3">
                 <Link

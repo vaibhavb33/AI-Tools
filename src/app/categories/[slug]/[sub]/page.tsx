@@ -32,7 +32,7 @@ export default async function SubcategoryPage({
   const match = findSubcategoryBySlug(slug, sub);
   if (!match) notFound();
 
-  const result = await getDirectoryTools({ category: match.parent.slug, subcategory: match.sub.slug, limit: 48 });
+  const result = await getDirectoryTools({ category: match.parent.slug, subcategory: match.sub.slug, limit: 12 });
 
   return (
     <div>
@@ -48,6 +48,10 @@ export default async function SubcategoryPage({
         initialTools={result.items}
         totalCount={result.total}
         dataSource={result.dataSource}
+        errorMessage={result.errorMessage}
+        initialCategory={match.parent.slug}
+        initialSubcategory={match.sub.slug}
+        pageSize={12}
         heading={`${match.parent.name}: ${match.sub.name}`}
         subheading={match.sub.description}
       />

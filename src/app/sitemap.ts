@@ -1,8 +1,11 @@
 import type { MetadataRoute } from "next";
 import { CANONICAL_CATEGORIES } from "@/lib/taxonomy";
 import { EDITORIAL_ARTICLES } from "@/lib/editorial";
+import { getPublicSupabaseClient } from "@/lib/supabase/server";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://aitoolsdirectory-three.vercel.app";
   const now = new Date();
 
@@ -47,5 +50,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...categoryRoutes, ...editorialRoutes];
+  let toolRoutes: MetadataRoute.Sitemap = [];
+  const supabase = getPublicSupabaseClient();
+  if (supabase) {
+    const { data } = await supabase
+      .from("tools")
+      .select("slug, updated_at")
+      .eq("status", "published")
+      .limit(500);
+    if (data) {
+      toolRoutes = data.map((t) => ({
+        url: `${siteUrl}/tools/${t.slug}`,
+        lastModified: new Date(t.updated_at),
+        changeFrequency: "weekly" as const,
+        priority: 0.8,
+      }));
+    }
+  }
+
+  return [...staticRoutes, ...categoryRoutes, ...editorialRoutes, ...toolRoutes];
 }
