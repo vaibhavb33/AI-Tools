@@ -5,6 +5,8 @@ import { ExternalLink, ShieldCheck } from "lucide-react";
 import { getToolBySlug } from "@/lib/data/directory-service";
 import { DEPLOYMENT_LABELS, PRICING_MODEL_META } from "@/lib/taxonomy";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const tool = await getToolBySlug(slug);

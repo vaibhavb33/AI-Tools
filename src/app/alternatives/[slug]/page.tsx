@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { DirectoryExplorer } from "@/components/tools/DirectoryExplorer";
 import { getDirectoryTools, getToolBySlug } from "@/lib/data/directory-service";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const tool = await getToolBySlug(slug);

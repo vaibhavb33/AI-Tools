@@ -45,7 +45,77 @@ interface DbToolRow {
   updated_at: string;
 }
 
-function mapToolSummary(row: DbToolRow, categorySlug = "uncategorized", categoryName = "AI Tools"): ToolSummary {
+interface DbCategoryRow {
+  id: string;
+  parent_id: string | null;
+  slug: string;
+  name: string;
+}
+
+interface ResolvedTaxonomy {
+  categorySlug: string;
+  categoryName: string;
+  subcategorySlug: string | null;
+  subcategoryName: string | null;
+}
+
+async function resolveToolTaxonomyMaps(
+  supabase: NonNullable<ReturnType<typeof getPublicSupabaseClient>>,
+  toolIds: string[]
+): Promise<Map<string, ResolvedTaxonomy>> {
+  const result = new Map<string, ResolvedTaxonomy>();
+  if (toolIds.length === 0) return result;
+
+  const [{ data: links }, { data: cats }] = await Promise.all([
+    supabase.from("tool_categories").select("tool_id, category_id, is_primary").in("tool_id", toolIds),
+    supabase.from("categories").select("id, parent_id, slug, name"),
+  ]);
+
+  if (!links || !cats) return result;
+
+  const catById = new Map<string, DbCategoryRow>();
+  for (const cat of cats as DbCategoryRow[]) {
+    catById.set(cat.id, cat);
+  }
+
+  for (const link of links as Array<{ tool_id: string; category_id: string; is_primary: boolean }>) {
+    const cat = catById.get(link.category_id);
+    if (!cat) continue;
+
+    const current = result.get(link.tool_id) ?? {
+      categorySlug: "coding-mcp",
+      categoryName: "AI Tools",
+      subcategorySlug: null,
+      subcategoryName: null,
+    };
+
+    if (cat.parent_id === null || link.is_primary) {
+      const parent = cat.parent_id ? catById.get(cat.parent_id) : cat;
+      if (parent) {
+        current.categorySlug = parent.slug;
+        current.categoryName = parent.name;
+      }
+      if (cat.parent_id !== null) {
+        current.subcategorySlug = cat.slug;
+        current.subcategoryName = cat.name;
+      }
+    } else {
+      current.subcategorySlug = cat.slug;
+      current.subcategoryName = cat.name;
+      const parent = catById.get(cat.parent_id);
+      if (parent && current.categoryName === "AI Tools") {
+        current.categorySlug = parent.slug;
+        current.categoryName = parent.name;
+      }
+    }
+
+    result.set(link.tool_id, current);
+  }
+
+  return result;
+}
+
+function mapToolSummary(row: DbToolRow, taxonomy?: ResolvedTaxonomy): ToolSummary {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const logoUrl =
     row.logo_storage_path && supabaseUrl
@@ -61,12 +131,12 @@ function mapToolSummary(row: DbToolRow, categorySlug = "uncategorized", category
     canonicalDomain: row.canonical_domain,
     pricingUrl: row.pricing_url,
     logoUrl,
-    categorySlug,
-    categoryName,
-    subcategorySlug: null,
-    subcategoryName: null,
+    categorySlug: taxonomy?.categorySlug ?? "coding-mcp",
+    categoryName: taxonomy?.categoryName ?? "AI Tools",
+    subcategorySlug: taxonomy?.subcategorySlug ?? null,
+    subcategoryName: taxonomy?.subcategoryName ?? null,
     pricingModel: row.pricing_model,
-    startingPriceUsd: row.starting_price_usd,
+    startingPriceUsd: row.starting_price_usd !== null ? Number(row.starting_price_usd) : null,
     freeTierSummary: row.free_tier_summary,
     requiresCardForFree: row.requires_card_for_free,
     isOpenSource: row.is_open_source,
@@ -123,13 +193,41 @@ export async function getDirectoryTools(query: DirectoryQuery = {}): Promise<Dir
     return { items: [], total: 0, page, limit, dataSource: "unconfigured" };
   }
 
+  let categoryToolIds: string[] | null = null;
+  if (query.subcategory || query.category) {
+    const targetSlug = query.subcategory ?? query.category!;
+    const { data: catRows } = await supabase.from("categories").select("id, parent_id, slug");
+    const allCats = (catRows ?? []) as Array<{ id: string; parent_id: string | null; slug: string }>;
+    const matched = allCats.find((c) => c.slug.toLowerCase() === targetSlug.toLowerCase());
+    if (!matched) {
+      return { items: [], total: 0, page, limit, dataSource: "supabase" };
+    }
+
+    const matchingCatIds = query.subcategory
+      ? [matched.id]
+      : [matched.id, ...allCats.filter((c) => c.parent_id === matched.id).map((c) => c.id)];
+
+    const { data: catLinks } = await supabase
+      .from("tool_categories")
+      .select("tool_id")
+      .in("category_id", matchingCatIds);
+
+    categoryToolIds = Array.from(new Set((catLinks ?? []).map((l) => (l as { tool_id: string }).tool_id)));
+    if (categoryToolIds.length === 0) {
+      return { items: [], total: 0, page, limit, dataSource: "supabase" };
+    }
+  }
+
   let builder = supabase
     .from("tools")
     .select("*", { count: "exact" })
     .eq("status", "published");
 
+  if (categoryToolIds) {
+    builder = builder.in("id", categoryToolIds);
+  }
   if (query.q) {
-    builder = builder.or(`name.ilike.%${query.q}%,tagline.ilike.%${query.q}%`);
+    builder = builder.or(`name.ilike.%${query.q}%,tagline.ilike.%${query.q}%,summary.ilike.%${query.q}%`);
   }
   if (query.pricing?.length) {
     builder = builder.in("pricing_model", query.pricing);
@@ -165,9 +263,15 @@ export async function getDirectoryTools(query: DirectoryQuery = {}): Promise<Dir
     return { items: [], total: 0, page, limit, dataSource: "supabase" };
   }
 
+  const rows = data as DbToolRow[];
+  const taxonomyMap = await resolveToolTaxonomyMaps(
+    supabase,
+    rows.map((r) => r.id)
+  );
+
   return {
-    items: (data as DbToolRow[]).map((row) => mapToolSummary(row)),
-    total: count ?? data.length,
+    items: rows.map((row) => mapToolSummary(row, taxonomyMap.get(row.id))),
+    total: count ?? rows.length,
     page,
     limit,
     dataSource: "supabase",
@@ -188,9 +292,8 @@ export async function getToolBySlug(slug: string): Promise<ToolDetail | null> {
   if (error || !data) return null;
 
   const row = data as DbToolRow;
-  const base = mapToolSummary(row);
-
-  const [{ data: tiers }, { data: media }] = await Promise.all([
+  const [taxonomyMap, { data: tiers }, { data: media }, { data: tagLinks }] = await Promise.all([
+    resolveToolTaxonomyMaps(supabase, [row.id]),
     supabase
       .from("tool_pricing_tiers")
       .select("*")
@@ -201,9 +304,19 @@ export async function getToolBySlug(slug: string): Promise<ToolDetail | null> {
       .select("*")
       .eq("tool_id", row.id)
       .order("sort_order", { ascending: true }),
+    supabase.from("tool_tags").select("tag_id, tags(name)").eq("tool_id", row.id),
   ]);
 
+  const base = mapToolSummary(row, taxonomyMap.get(row.id));
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+
+  const tags = (tagLinks ?? [])
+    .map((item) => {
+      const joined = (item as { tags?: { name?: string } | Array<{ name?: string }> | null }).tags;
+      if (Array.isArray(joined)) return joined[0]?.name;
+      return joined?.name;
+    })
+    .filter((name): name is string => Boolean(name));
 
   return {
     ...base,
@@ -217,7 +330,7 @@ export async function getToolBySlug(slug: string): Promise<ToolDetail | null> {
       id: t.id,
       planName: t.plan_name,
       billingPeriod: t.billing_period,
-      priceAmount: t.price_amount,
+      priceAmount: t.price_amount !== null ? Number(t.price_amount) : null,
       currency: t.currency,
       limitsSummary: t.limits_summary,
       sourceUrl: t.source_url,
@@ -232,7 +345,7 @@ export async function getToolBySlug(slug: string): Promise<ToolDetail | null> {
           : m.external_url,
       altText: m.alt_text,
     })),
-    tags: [],
+    tags,
   };
 }
 
@@ -243,9 +356,43 @@ export async function getCompareTools(slugs: string[]): Promise<ToolDetail[]> {
 }
 
 export async function getCategoriesWithCounts(): Promise<CategoryNode[]> {
+  const supabase = getPublicSupabaseClient();
+  if (!supabase) {
+    return CANONICAL_CATEGORIES.map((c) => ({ ...c, toolCount: 0 }));
+  }
+
+  const [{ data: cats }, { data: links }, { data: publishedTools }] = await Promise.all([
+    supabase.from("categories").select("id, parent_id, slug"),
+    supabase.from("tool_categories").select("tool_id, category_id"),
+    supabase.from("tools").select("id").eq("status", "published"),
+  ]);
+
+  if (!cats || !links || !publishedTools) {
+    return CANONICAL_CATEGORIES.map((c) => ({ ...c, toolCount: 0 }));
+  }
+
+  const publishedSet = new Set((publishedTools as Array<{ id: string }>).map((t) => t.id));
+  const catById = new Map<string, { id: string; parent_id: string | null; slug: string }>();
+  for (const c of cats as Array<{ id: string; parent_id: string | null; slug: string }>) {
+    catById.set(c.id, c);
+  }
+
+  const toolsPerParentSlug = new Map<string, Set<string>>();
+  for (const link of links as Array<{ tool_id: string; category_id: string }>) {
+    if (!publishedSet.has(link.tool_id)) continue;
+    const cat = catById.get(link.category_id);
+    if (!cat) continue;
+    const parent = cat.parent_id ? catById.get(cat.parent_id) : cat;
+    if (!parent) continue;
+    if (!toolsPerParentSlug.has(parent.slug)) {
+      toolsPerParentSlug.set(parent.slug, new Set());
+    }
+    toolsPerParentSlug.get(parent.slug)!.add(link.tool_id);
+  }
+
   return CANONICAL_CATEGORIES.map((c) => ({
     ...c,
-    toolCount: 0,
+    toolCount: toolsPerParentSlug.get(c.slug)?.size ?? 0,
   }));
 }
 

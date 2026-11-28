@@ -7,7 +7,7 @@ import { NewsletterBox } from "@/components/forms/NewsletterBox";
 import { getCategoriesWithCounts, getDirectoryTools } from "@/lib/data/directory-service";
 import { EDITORIAL_ARTICLES } from "@/lib/editorial";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const [categories, trending, launches] = await Promise.all([

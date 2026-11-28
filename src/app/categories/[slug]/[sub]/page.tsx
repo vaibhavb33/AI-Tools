@@ -5,6 +5,8 @@ import { DirectoryExplorer } from "@/components/tools/DirectoryExplorer";
 import { getDirectoryTools } from "@/lib/data/directory-service";
 import { findSubcategoryBySlug } from "@/lib/taxonomy";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({
   params,
 }: {
